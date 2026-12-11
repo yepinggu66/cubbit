@@ -43,3 +43,23 @@ test('I18N.tr translates a card in the UI and keeps Chinese for zh', () => {
   assert.equal(I18N.tr('en', '不要早死'), "Don't die early");
   assert.equal(I18N.tr('ja', '不要早死'), '早死にしない');
 });
+
+test('share card kickers, list headers and ending stats translate cleanly without leftover Chinese', () => {
+  const samples = [
+    '3 条 · 附证据等级',
+    '不要早死 · 证据 A 级',
+    '我挑了 3 条关于健康的建议',
+    '我挑了 3 条关于过日子的建议',
+    '82 岁',
+    '12.5 万',
+    '18 条',
+    '停',
+    '做',
+  ];
+  for (const s of samples) {
+    const en = I18N.tr('en', s);
+    assert.ok(!/[\u3400-\u9fff]/.test(en), `${s} -> ${en}`);
+  }
+  assert.equal(I18N.tr('en', '我挑了 3 条关于健康的建议'), 'I picked 3 health tips');
+  assert.equal(I18N.tr('en', '我挑了 3 条关于过日子的建议'), 'I picked 3 daily-life tips');
+});

@@ -73,6 +73,19 @@ test('window with a title bar stretched over the screen is not fullscreen; own p
   assert.equal(isFullscreenRaw(base({ pid: 999, style: WS_POPUP_VISIBLE, rect: MON }), { selfPid: 999 }), false);
 });
 
+test('fullscreen UWP / Game Pass game using Windows.UI.Core.CoreWindow still triggers auto-hide', () => {
+  const raw = base({
+    process: 'forzahorizon5',
+    className: 'Windows.UI.Core.CoreWindow',
+    title: 'Forza Horizon 5',
+    style: WS_POPUP_VISIBLE,
+    rect: [0, 0, 1920, 1080],
+  });
+  assert.equal(isShellWindow(raw), false);
+  assert.equal(isFullscreenRaw(raw), true);
+  assert.equal(classifyPresence(raw, DAY).kind, 'game');
+});
+
 test('legacy probe output without monitor data never triggers fullscreen', () => {
   assert.equal(isFullscreenRaw({ title: 'x', process: 'game', fullscreen: true, width: 1920, height: 1080 }), false);
   assert.equal(isFullscreenRaw(null), false);

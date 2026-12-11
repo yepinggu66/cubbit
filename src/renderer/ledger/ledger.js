@@ -399,9 +399,9 @@
     const title = T(isEnding ? `我的结局：${input.title || ''}` : isList ? input.head || '一份清单' : input.title || '');
     const titleLines = wrap(title, W - 200, '700 46px "Microsoft YaHei", sans-serif', 2);
     x.fillStyle = '#f3f5fa';
-    titleLines.forEach((line, i) => x.fillText(line, 92, 214 + i * 60));
+    titleLines.forEach((line, i) => x.fillText(line, 92, 214 + i * 58));
 
-    let y = 214 + titleLines.length * 60 + 18;
+    let y = 214 + titleLines.length * 58 + 12;
     x.fillStyle = '#c3cad9';
     if (isList) {
       const items = (input.items || []).slice(0, 5);
@@ -411,10 +411,10 @@
         x.fillText(`${i + 1}`, 92, y);
         x.fillStyle = '#c3cad9';
         x.fillText(lines[0].replace(/^\d+\.\s*/, ''), 128, y);
-        y += 44;
+        y += 42;
       });
     } else if (isEnding) {
-      const lines = wrap(input.summary || '', W - 200, '400 25px "Microsoft YaHei", sans-serif', 3);
+      const lines = wrap(T(input.summary || ''), W - 200, '400 25px "Microsoft YaHei", sans-serif', 3);
       lines.forEach((line) => {
         x.fillText(line, 92, y);
         y += 40;
@@ -423,15 +423,15 @@
       x.fillStyle = '#ffb469';
       x.font = '600 26px "Microsoft YaHei", sans-serif';
       const bits = [];
-      if (input.age) bits.push(`活到 ${Math.round(input.age)} 岁`);
-      if (input.cash != null) bits.push(`手里 ${(input.cash / 10000).toFixed(1)} 万`);
-      if (input.done != null) bits.push(`执行了 ${input.done} 条`);
+      if (input.age) bits.push(T(`活到 ${Math.round(input.age)} 岁`));
+      if (input.cash != null) bits.push(T(`手里 ${(input.cash / 10000).toFixed(1)} 万`));
+      if (input.done != null) bits.push(T(`执行了 ${input.done} 条`));
       x.fillText(bits.join(' · '), 92, y);
     } else {
       const lines = wrap(T(input.plain || ''), W - 200, '400 25px "Microsoft YaHei", sans-serif', 5);
       lines.forEach((line) => {
         x.fillText(line, 92, y);
-        y += 40;
+        y += 38;
       });
     }
 
@@ -439,11 +439,11 @@
     x.font = '400 20px "Microsoft YaHei", sans-serif';
     const foot = T('方块仔 · 人生账本 —— 一天一步，四十步走完一辈子');
     const credit = T('内容来自《高性价比人生指南》CC BY 4.0');
-    // 外文更长：两行放不下就把署名挪到下一行，免得叠在一起
+    // 外文更长：两行放不下就把署名挪到下一行，留出足够行距避免盖住第 5 行正文
     const tight = x.measureText(foot).width + x.measureText(credit).width + 40 > W - 184;
-    x.fillText(foot, 92, tight ? H - 118 : H - 88, W - 184);
+    x.fillText(foot, 92, tight ? H - 104 : H - 88, W - 184);
     x.textAlign = 'right';
-    x.fillText(credit, W - 92, H - 88, W - 184);
+    x.fillText(credit, W - 92, tight ? H - 74 : H - 88, W - 184);
     x.textAlign = 'left';
 
     return c;
@@ -482,9 +482,15 @@
     x.fillStyle = '#ff9f57';
     x.fillRect(44, 44, 7, H - 88);
 
+    const T = (s) => {
+      const str = String(s == null ? '' : s);
+      const I = window.CubbitI18N;
+      return I && typeof I.t === 'function' ? I.t(str) : str;
+    };
     const wrap = (text, maxWidth, font, maxLines) => {
       x.font = font;
-      const chars = [...String(text || '')];
+      const str = String(text || '');
+      const chars = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(str) ? [...str] : str.split(/(?<=\s)/);
       const lines = [];
       let line = '';
       for (const ch of chars) {
@@ -498,9 +504,9 @@
       }
       if (lines.length < maxLines && line) lines.push(line);
       if (lines.length === maxLines && chars.join('').length > lines.join('').length) {
-        lines[maxLines - 1] = lines[maxLines - 1].replace(/[，。；、]$/, '') + '…';
+        lines[maxLines - 1] = lines[maxLines - 1].replace(/[，。；、,.;\s]+$/, '') + '…';
       }
-      return lines;
+      return lines.map((l) => l.replace(/\s+$/, ''));
     };
 
     const done = state.log.filter((r) => r.action !== 'skip').length;
@@ -508,21 +514,22 @@
 
     x.fillStyle = '#8b93a6';
     x.font = '500 21px "Microsoft YaHei", sans-serif';
-    x.fillText(duo ? `同命局 · ${duo[0]} 与 ${duo[1]} 共用一条命` : `第 ${state.lifeIndex || 1} 条命 · 四十步走完`, 92, 128);
+    x.fillText(T(duo ? `同命局 · ${duo[0]} 与 ${duo[1]} 共用一条命` : `第 ${state.lifeIndex || 1} 条命 · 四十步走完`), 92, 128);
 
     x.fillStyle = '#ff9f57';
     x.font = '600 19px "Microsoft YaHei", sans-serif';
-    x.fillText('人生账本 · 结局', 92, 166);
+    x.fillText(T('人生账本 · 结局'), 92, 166);
 
-    const titleLines = wrap(end.title || '结束了', W - 220, '700 66px "Microsoft YaHei", sans-serif', 1);
+    const endTitle = T(end.title || '结束了');
+    const titleLines = wrap(endTitle, W - 220, '700 66px "Microsoft YaHei", sans-serif', 1);
     x.fillStyle = '#f4f6fb';
-    x.fillText(titleLines[0] || '结束了', 92, 240);
+    x.fillText(titleLines[0] || endTitle, 92, 240);
 
     // 三格数据：这是整张图的证据，不放这三格就只是句狠话
     const tiles = [
-      { k: '活到', v: `${Math.round(state.age)} 岁` },
-      { k: '最后手里', v: `${(state.cash / 10000).toFixed(1)} 万` },
-      { k: '真正执行', v: `${done} 条` },
+      { k: T('活到'), v: T(`${Math.round(state.age)} 岁`) },
+      { k: T('最后手里'), v: T(`${(state.cash / 10000).toFixed(1)} 万`) },
+      { k: T('真正执行'), v: T(`${done} 条`) },
     ];
     const tw = 300;
     tiles.forEach((t, i) => {
@@ -539,24 +546,29 @@
 
     x.fillStyle = '#c6cddc';
     x.font = '400 24px "Microsoft YaHei", sans-serif';
-    wrap(end.summary || '', W - 220, '400 24px "Microsoft YaHei", sans-serif', 2)
+    wrap(T(end.summary || ''), W - 220, '400 24px "Microsoft YaHei", sans-serif', 2)
       .forEach((line, i) => x.fillText(line, 92, 448 + i * 36));
 
     // 最后三步：让这张图有个"过程"，而不只是一个结果。
-    // 每条裁到 16 字并给 fillText 传 maxWidth——不裁的话长标题会把文字顶出边框。
+    // 每条裁到合适长度并给 fillText 传 maxWidth——不裁的话长标题会把文字顶出边框。
     const tail = state.log.slice(-3).map((r) => {
-      const t = String(r.title || '');
-      return `${r.action === 'skip' ? '停' : '做'} · ${t.length > 16 ? t.slice(0, 16) + '…' : t}`;
+      const t = T(String(r.title || ''));
+      const act = T(r.action === 'skip' ? '停' : '做');
+      const maxLen = /[\u3400-\u9fff]/.test(t) ? 16 : 28;
+      return `${act} · ${t.length > maxLen ? t.slice(0, maxLen) + '…' : t}`;
     });
     x.fillStyle = '#6f7889';
     x.font = '400 18px "Microsoft YaHei", sans-serif';
-    x.fillText(tail.join('　/　'), 92, 520, W - 184);
+    x.fillText(tail.join('　/　'), 92, 516, W - 184);
 
     x.fillStyle = 'rgba(255,255,255,0.42)';
     x.font = '400 19px "Microsoft YaHei", sans-serif';
-    x.fillText('方块仔 · 人生账本 —— 一天一步，四十步走完一辈子', 92, H - 74);
+    const foot = T('方块仔 · 人生账本 —— 一天一步，四十步走完一辈子');
+    const credit = T('内容来自《高性价比人生指南》CC BY 4.0');
+    const tight = x.measureText(foot).width + x.measureText(credit).width + 40 > W - 184;
+    x.fillText(foot, 92, tight ? H - 86 : H - 74, W - 184);
     x.textAlign = 'right';
-    x.fillText('内容来自《高性价比人生指南》CC BY 4.0', W - 92, H - 74);
+    x.fillText(credit, W - 92, tight ? H - 60 : H - 74, W - 184);
     x.textAlign = 'left';
 
     return c;

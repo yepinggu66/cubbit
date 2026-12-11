@@ -47,14 +47,18 @@
       if (!val) continue;
       const names = key.match(PH) || [];
       if (!names.length) continue;
-      const parts = key.split(PH).map((p) => p.replace(/[.*+?^$()|[\]\\]/g, '\\$&'));
-      if (parts.join('').replace(/\s/g, '').length < 2) continue;
+      const rawParts = key.split(PH);
+      const rawLit = rawParts.join('').replace(/\s/g, '');
+      const singleCjkUnit = rawLit.length === 1 && CJK.test(rawLit);
+      if (rawLit.length < 2 && !singleCjkUnit) continue;
+      const parts = rawParts.map((p) => p.replace(/[.*+?^$()|[\]\\]/g, '\\$&'));
+      const wild = singleCjkUnit ? '([^\\u3400-\\u9fff\\r\\n]{1,16}?)' : '([\\s\\S]*?)';
       let src = '^' + parts[0];
-      for (let i = 1; i < parts.length; i++) src += '([\\s\\S]*?)' + parts[i];
+      for (let i = 1; i < parts.length; i++) src += wild + parts[i];
       src += '$';
-      try { list.push({ re: new RegExp(src), names, val, len: key.length }); } catch { /* ignore */ }
+      try { list.push({ re: new RegExp(src), names, val, lit: rawLit.length, len: key.length }); } catch { /* ignore */ }
     }
-    list.sort((a, b) => b.len - a.len);
+    list.sort((a, b) => b.lit - a.lit || b.len - a.len);
     templates[code] = list;
     return list;
   }

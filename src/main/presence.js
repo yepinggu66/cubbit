@@ -119,7 +119,7 @@ while ($true) {
 // 桌面 / 任务栏 / 开始菜单 / 任务视图 / 锁屏等系统外壳窗口：铺满屏幕也绝不算「全屏」
 const SHELL_CLASSES = [
   'progman', 'workerw', 'shell_traywnd', 'shell_secondarytraywnd', 'notifyiconoverflowwindow',
-  'multitaskingviewframe', 'xamlexplorerhostislandwindow', 'foregroundstaging', 'windows.ui.core.corewindow',
+  'multitaskingviewframe', 'xamlexplorerhostislandwindow', 'foregroundstaging',
   'lockscreenbackstopframe',
 ];
 const SHELL_PROCESSES = [
